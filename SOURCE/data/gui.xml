@@ -600,15 +600,45 @@
         <item command="NewBrush" text="New &amp;Brush" />
         <item command="NewSpriteFromSelection" text="&amp;New Sprite from Selection" />
         <separator />
+        <item command="PasteText" text="Insert Text" />
+      </menu>
+      <menu text="&amp;Filter">
         <item command="ReplaceColor" text="R&amp;eplace Color..." />
         <item command="InvertColor" text="&amp;Invert" />
-        <menu text="F&amp;X" id="fx_popup">
-          <item command="ConvolutionMatrix" text="Convolution &amp;Matrix" />
-          <item command="ColorCurve" text="&amp;Color Curve" />
+        <item command="ConvolutionMatrix" text="Convolution &amp;Matrix" />
+        <item command="ColorCurve" text="&amp;Color Curve" />
+        <item command="Despeckle" text="&amp;Despeckle (median filter)" />
+        <separator />
+        <menu text="P&amp;ixelate" id="pixelate_popup">
+          <item command="Pixelate" text="&amp;Pixelate...">
+            <param name="dialog" value="1" />
+          </item>
           <separator />
-          <item command="Despeckle" text="&amp;Despeckle (median filter)" />
+          <item command="Pixelate" text="&amp;NES (8px)">
+            <param name="pixelSize" value="8" />
+            <param name="palette" value="NES" />
+          </item>
+          <item command="Pixelate" text="&amp;GameBoy (8px)">
+            <param name="pixelSize" value="8" />
+            <param name="palette" value="GameBoy" />
+          </item>
+          <item command="Pixelate" text="&amp;PICO-8 (8px)">
+            <param name="pixelSize" value="8" />
+            <param name="palette" value="PICO8" />
+          </item>
+          <item command="Pixelate" text="&amp;C64 (8px)">
+            <param name="pixelSize" value="8" />
+            <param name="palette" value="C64" />
+          </item>
+          <item command="Pixelate" text="&amp;Grayscale 4 (8px)">
+            <param name="pixelSize" value="8" />
+            <param name="palette" value="Grayscale4" />
+          </item>
+          <item command="Pixelate" text="Grayscale &amp;8 (8px)">
+            <param name="pixelSize" value="8" />
+            <param name="palette" value="Grayscale8" />
+          </item>
         </menu>
-        <item command="PasteText" text="Insert Text" />
       </menu>
       <menu text="&amp;Sprite">
         <item command="SpriteProperties" text="&amp;Properties..." />
