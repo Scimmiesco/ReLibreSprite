@@ -467,7 +467,9 @@ bool MenuBox::onProcessMessage(Message* msg)
         if (highlight &&
             !highlight->hasSubmenuOpened() &&
             highlight->m_submenu_timer == NULL) {
-          menu->closeAll();
+          if (!highlight->isStayOpen()) {
+            menu->closeAll();
+          }
           highlight->executeClick();
         }
       }

@@ -17,6 +17,7 @@ namespace app {
   enum CommandFlags {
     CmdUIOnlyFlag     = 0x00000001,
     CmdRecordableFlag = 0x00000002,
+    CmdStayOpenFlag    = 0x00000004,
   };
 
   class Command {
@@ -27,6 +28,7 @@ namespace app {
     virtual Command* clone() const { return new Command(*this); }
 
     const std::string& id() const { return m_id; }
+    CommandFlags flags() const { return m_flags; }
     std::string friendlyName() const;
 
     void loadParams(const Params& params);
@@ -42,6 +44,7 @@ namespace app {
     virtual std::string onGetFriendlyName() const;
 
   private:
+    CommandFlags m_flags;
     std::string m_id;
     std::string m_friendlyName;
   };

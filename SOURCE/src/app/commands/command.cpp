@@ -16,7 +16,8 @@
 namespace app {
 
 Command::Command(const char* id, const char* friendlyName, CommandFlags flags)
-  : m_id(id)
+  : m_flags(flags)
+  , m_id(id)
   , m_friendlyName(friendlyName)
 {
 }

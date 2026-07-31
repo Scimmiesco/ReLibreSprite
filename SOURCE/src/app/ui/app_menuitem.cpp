@@ -75,6 +75,7 @@ bool AppMenuItem::onProcessMessage(Message* msg)
 
           setEnabled(m_command->isEnabled(context));
           setSelected(m_command->isChecked(context));
+          setStayOpen(m_command->flags() & CmdStayOpenFlag ? true : false);
         }
       }
       break;
@@ -118,8 +119,13 @@ void AppMenuItem::onClick()
     m_command->loadParams(params);
 
     UIContext* context = UIContext::instance();
-    if (m_command->isEnabled(context))
+    if (m_command->isEnabled(context)) {
       context->executeCommand(m_command, params);
+      if (isStayOpen()) {
+        setEnabled(m_command->isEnabled(context));
+        setSelected(m_command->isChecked(context));
+      }
+    }
   }
 }
 

@@ -117,6 +117,10 @@ namespace ui {
       return m_submenu_menubox;
     }
 
+    // If true, clicking this item doesn't close the menu.
+    void setStayOpen(bool state) { m_stayOpen = state; }
+    bool isStayOpen() const { return m_stayOpen; }
+
     // Fired when the menu item is clicked.
     base::Signal0<void> Click;
 
@@ -136,6 +140,7 @@ namespace ui {
     void executeClick();
 
     bool m_highlighted;           // Is it highlighted?
+    bool m_stayOpen = false;      // Don't close menu on click
     Menu* m_submenu;              // The sub-menu
     MenuBox* m_submenu_menubox;   // The opened menubox for this menu-item
     std::unique_ptr<Timer> m_submenu_timer; // Timer to open the submenu
