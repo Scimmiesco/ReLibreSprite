@@ -28,20 +28,22 @@ namespace filters {
 using namespace doc;
 
 PixelateFilter::PixelateFilter()
-  : m_pixelSize(8)
+  : m_targetResolution(128)
   , m_paletteType(PixelPalette::NES)
   , m_adaptiveColors(16)
   , m_ditherMethod(DitherMethod::None)
   , m_ditherStrength(0.5f)
   , m_cacheValid(false)
-  , m_blocksX(0)
-  , m_blocksY(0)
+  , m_downW(0)
+  , m_downH(0)
+  , m_srcW(0)
+  , m_srcH(0)
 {
 }
 
-void PixelateFilter::setPixelSize(int size)
+void PixelateFilter::setTargetResolution(int size)
 {
-  m_pixelSize = std::max(1, std::min(size, 128));
+  m_targetResolution = std::max(1, std::min(size, 1024));
   m_cacheValid = false;
 }
 
@@ -74,91 +76,80 @@ const char* PixelateFilter::getName()
   return "Pixelate";
 }
 
+void PixelateFilter::calculateTargetDims(int srcW, int srcH, int targetRes,
+                                         int& outW, int& outH) {
+  int maxDim = std::max(srcW, srcH);
+  if (maxDim <= 0) {
+    outW = outH = 1;
+    return;
+  }
+  float aspect = (float)maxDim / (float)targetRes;
+  outW = std::max(1, (int)(srcW / aspect + 0.5f));
+  outH = std::max(1, (int)(srcH / aspect + 0.5f));
+}
+
 void PixelateFilter::ensureCache(const Image* src, const Palette* pal)
 {
   if (m_cacheValid)
     return;
   m_cacheValid = true;
 
-  int imgW = src->width();
-  int imgH = src->height();
-  m_blocksX = (imgW + m_pixelSize - 1) / m_pixelSize;
-  m_blocksY = (imgH + m_pixelSize - 1) / m_pixelSize;
-  int totalBlocks = m_blocksX * m_blocksY;
+  m_srcW = src->width();
+  m_srcH = src->height();
+  calculateTargetDims(m_srcW, m_srcH, m_targetResolution, m_downW, m_downH);
 
-  std::vector<color_t> exactColors(totalBlocks, rgba(0, 0, 0, 0));
+  m_downPixels.resize(m_downW * m_downH);
   PixelFormat format = src->pixelFormat();
 
-  for (int by = 0; by < m_blocksY; ++by) {
-    for (int bx = 0; bx < m_blocksX; ++bx) {
-      int x0 = bx * m_pixelSize;
-      int y0 = by * m_pixelSize;
-      int x1 = std::min(x0 + m_pixelSize, imgW);
-      int y1 = std::min(y0 + m_pixelSize, imgH);
-      int count = (x1 - x0) * (y1 - y0);
-      if (count == 0)
-        continue;
+  for (int dy = 0; dy < m_downH; dy++) {
+    int sy = dy * m_srcH / m_downH;
+    for (int dx = 0; dx < m_downW; dx++) {
+      int sx = dx * m_srcW / m_downW;
 
-      int sumR = 0, sumG = 0, sumB = 0, sumA = 0;
-
-      for (int y = y0; y < y1; ++y) {
-        for (int x = x0; x < x1; ++x) {
-          if (format == IMAGE_RGB) {
-            color_t c = get_pixel_fast<RgbTraits>(src, x, y);
-            sumR += rgba_getr(c);
-            sumG += rgba_getg(c);
-            sumB += rgba_getb(c);
-            sumA += rgba_geta(c);
-          }
-          else if (format == IMAGE_GRAYSCALE) {
-            uint16_t c = get_pixel_fast<GrayscaleTraits>(src, x, y);
-            int v = graya_getv(c);
-            sumR += v;
-            sumG += v;
-            sumB += v;
-            sumA += graya_geta(c);
-          }
-          else if (format == IMAGE_INDEXED && pal) {
-            uint8_t idx = get_pixel_fast<IndexedTraits>(src, x, y);
-            color_t c = pal->getEntry(idx);
-            sumR += rgba_getr(c);
-            sumG += rgba_getg(c);
-            sumB += rgba_getb(c);
-            sumA += rgba_geta(c);
-          }
-        }
+      color_t c;
+      if (format == IMAGE_RGB) {
+        c = get_pixel_fast<RgbTraits>(src, sx, sy);
+      }
+      else if (format == IMAGE_GRAYSCALE) {
+        uint16_t g = get_pixel_fast<GrayscaleTraits>(src, sx, sy);
+        int v = graya_getv(g);
+        int a = graya_geta(g);
+        c = rgba(v, v, v, a);
+      }
+      else if (format == IMAGE_INDEXED && pal) {
+        uint8_t idx = get_pixel_fast<IndexedTraits>(src, sx, sy);
+        c = pal->getEntry(idx);
+      }
+      else {
+        c = rgba(0, 0, 0, 255);
       }
 
-      int idx = by * m_blocksX + bx;
-      exactColors[idx] = rgba(sumR / count, sumG / count,
-                              sumB / count, sumA / count);
+      m_downPixels[dy * m_downW + dx] = c;
     }
   }
 
   std::vector<color_t> palette = palette_quantizer::getPalette(m_paletteType);
   if (m_paletteType == PixelPalette::Adaptive) {
-    palette = palette_quantizer::computeAdaptivePalette(exactColors,
+    palette = palette_quantizer::computeAdaptivePalette(m_downPixels,
                                                         m_adaptiveColors);
   }
   if (palette.empty())
-    palette.push_back(rgba(0, 0, 0, 255));
-
-  m_blockColors = exactColors;
+    return;
 
   if (m_ditherMethod == DitherMethod::FloydSteinberg) {
-    dither::applyFloydSteinberg(m_blockColors, m_blocksX, m_blocksY,
+    dither::applyFloydSteinberg(m_downPixels, m_downW, m_downH,
                                 palette, m_ditherStrength);
   }
   else if (m_ditherMethod == DitherMethod::Bayer4x4) {
-    dither::applyBayer(m_blockColors, m_blocksX, m_blocksY,
+    dither::applyBayer(m_downPixels, m_downW, m_downH,
                        palette, m_ditherStrength, 4);
   }
   else if (m_ditherMethod == DitherMethod::Bayer8x8) {
-    dither::applyBayer(m_blockColors, m_blocksX, m_blocksY,
+    dither::applyBayer(m_downPixels, m_downW, m_downH,
                        palette, m_ditherStrength, 8);
   }
   else {
-    for (auto& c : m_blockColors) {
+    for (auto& c : m_downPixels) {
       c = palette_quantizer::quantizeToPalette(
         rgba_getr(c), rgba_getg(c), rgba_getb(c), rgba_geta(c), palette);
     }
@@ -169,20 +160,22 @@ void PixelateFilter::applyToRgba(FilterManager* filterMgr)
 {
   const Image* src = filterMgr->getSourceImage();
   ensureCache(src, nullptr);
+  if (m_downPixels.empty())
+    return;
 
-  uint32_t* dst_address = (uint32_t*)filterMgr->getDestinationAddress();
+  uint32_t* dst = (uint32_t*)filterMgr->getDestinationAddress();
   int x = filterMgr->x();
   int x2 = x + filterMgr->getWidth();
   int y = filterMgr->y();
 
   for (; x < x2; ++x) {
     if (filterMgr->skipPixel()) {
-      ++dst_address;
+      ++dst;
       continue;
     }
-    int bx = std::min(x / m_pixelSize, m_blocksX - 1);
-    int by = std::min(y / m_pixelSize, m_blocksY - 1);
-    *(dst_address++) = m_blockColors[by * m_blocksX + bx];
+    int dx = x * m_downW / m_srcW;
+    int dy = y * m_downH / m_srcH;
+    *(dst++) = m_downPixels[dy * m_downW + dx];
   }
 }
 
@@ -190,22 +183,24 @@ void PixelateFilter::applyToGrayscale(FilterManager* filterMgr)
 {
   const Image* src = filterMgr->getSourceImage();
   ensureCache(src, nullptr);
+  if (m_downPixels.empty())
+    return;
 
-  uint16_t* dst_address = (uint16_t*)filterMgr->getDestinationAddress();
+  uint16_t* dst = (uint16_t*)filterMgr->getDestinationAddress();
   int x = filterMgr->x();
   int x2 = x + filterMgr->getWidth();
   int y = filterMgr->y();
 
   for (; x < x2; ++x) {
     if (filterMgr->skipPixel()) {
-      ++dst_address;
+      ++dst;
       continue;
     }
-    int bx = std::min(x / m_pixelSize, m_blocksX - 1);
-    int by = std::min(y / m_pixelSize, m_blocksY - 1);
-    color_t c = m_blockColors[by * m_blocksX + bx];
+    int dx = x * m_downW / m_srcW;
+    int dy = y * m_downH / m_srcH;
+    color_t c = m_downPixels[dy * m_downW + dx];
     int v = rgb_luma(rgba_getr(c), rgba_getg(c), rgba_getb(c));
-    *(dst_address++) = graya(v, rgba_geta(c));
+    *(dst++) = graya(v, rgba_geta(c));
   }
 }
 
@@ -215,22 +210,24 @@ void PixelateFilter::applyToIndexed(FilterManager* filterMgr)
   const Palette* pal = filterMgr->getIndexedData()->getPalette();
   const RgbMap* rgbmap = filterMgr->getIndexedData()->getRgbMap();
   ensureCache(src, pal);
+  if (m_downPixels.empty())
+    return;
 
-  uint8_t* dst_address = (uint8_t*)filterMgr->getDestinationAddress();
+  uint8_t* dst = (uint8_t*)filterMgr->getDestinationAddress();
   int x = filterMgr->x();
   int x2 = x + filterMgr->getWidth();
   int y = filterMgr->y();
 
   for (; x < x2; ++x) {
     if (filterMgr->skipPixel()) {
-      ++dst_address;
+      ++dst;
       continue;
     }
-    int bx = std::min(x / m_pixelSize, m_blocksX - 1);
-    int by = std::min(y / m_pixelSize, m_blocksY - 1);
-    color_t c = m_blockColors[by * m_blocksX + bx];
-    *(dst_address++) = rgbmap->mapColor(rgba_getr(c), rgba_getg(c),
-                                         rgba_getb(c), rgba_geta(c));
+    int dx = x * m_downW / m_srcW;
+    int dy = y * m_downH / m_srcH;
+    color_t c = m_downPixels[dy * m_downW + dx];
+    *(dst++) = rgbmap->mapColor(rgba_getr(c), rgba_getg(c),
+                                rgba_getb(c), rgba_geta(c));
   }
 }
 
