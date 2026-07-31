@@ -272,6 +272,7 @@ add_library(app-lib
   commands/cmd_sprite_size.cpp
   commands/cmd_switch_colors.cpp
   commands/cmd_symmetry_mode.cpp
+  commands/cmd_tgl_resize_canvas.cpp
   commands/cmd_tiled_mode.cpp
   commands/cmd_timeline.cpp
   commands/cmd_toggle_fullscreen.cpp
