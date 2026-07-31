@@ -610,34 +610,54 @@
         <item command="Despeckle" text="&amp;Despeckle (median filter)" />
         <separator />
         <menu text="P&amp;ixelate" id="pixelate_popup">
+          <item command="ToggleResizeCanvas" text="Resize Canvas" />
+          <separator />
           <item command="Pixelate" text="&amp;Pixelate...">
             <param name="dialog" value="1" />
           </item>
           <separator />
-          <item command="Pixelate" text="&amp;NES (8px)">
-            <param name="pixelSize" value="8" />
-            <param name="palette" value="NES" />
-          </item>
-          <item command="Pixelate" text="&amp;GameBoy (8px)">
-            <param name="pixelSize" value="8" />
-            <param name="palette" value="GameBoy" />
-          </item>
-          <item command="Pixelate" text="&amp;PICO-8 (8px)">
-            <param name="pixelSize" value="8" />
-            <param name="palette" value="PICO8" />
-          </item>
-          <item command="Pixelate" text="&amp;C64 (8px)">
-            <param name="pixelSize" value="8" />
-            <param name="palette" value="C64" />
-          </item>
-          <item command="Pixelate" text="&amp;Grayscale 4 (8px)">
-            <param name="pixelSize" value="8" />
-            <param name="palette" value="Grayscale4" />
-          </item>
-          <item command="Pixelate" text="Grayscale &amp;8 (8px)">
-            <param name="pixelSize" value="8" />
-            <param name="palette" value="Grayscale8" />
-          </item>
+          <menu text="&amp;NES">
+            <item command="Pixelate" text="&amp;8px"><param name="pixelSize" value="8" /><param name="palette" value="NES" /></item>
+            <item command="Pixelate" text="1&amp;6px"><param name="pixelSize" value="16" /><param name="palette" value="NES" /></item>
+            <item command="Pixelate" text="3&amp;2px"><param name="pixelSize" value="32" /><param name="palette" value="NES" /></item>
+            <item command="Pixelate" text="&amp;64px"><param name="pixelSize" value="64" /><param name="palette" value="NES" /></item>
+            <item command="Pixelate" text="1&amp;28px"><param name="pixelSize" value="128" /><param name="palette" value="NES" /></item>
+          </menu>
+          <menu text="&amp;GameBoy">
+            <item command="Pixelate" text="&amp;8px"><param name="pixelSize" value="8" /><param name="palette" value="GameBoy" /></item>
+            <item command="Pixelate" text="1&amp;6px"><param name="pixelSize" value="16" /><param name="palette" value="GameBoy" /></item>
+            <item command="Pixelate" text="3&amp;2px"><param name="pixelSize" value="32" /><param name="palette" value="GameBoy" /></item>
+            <item command="Pixelate" text="&amp;64px"><param name="pixelSize" value="64" /><param name="palette" value="GameBoy" /></item>
+            <item command="Pixelate" text="1&amp;28px"><param name="pixelSize" value="128" /><param name="palette" value="GameBoy" /></item>
+          </menu>
+          <menu text="&amp;PICO-8">
+            <item command="Pixelate" text="&amp;8px"><param name="pixelSize" value="8" /><param name="palette" value="PICO8" /></item>
+            <item command="Pixelate" text="1&amp;6px"><param name="pixelSize" value="16" /><param name="palette" value="PICO8" /></item>
+            <item command="Pixelate" text="3&amp;2px"><param name="pixelSize" value="32" /><param name="palette" value="PICO8" /></item>
+            <item command="Pixelate" text="&amp;64px"><param name="pixelSize" value="64" /><param name="palette" value="PICO8" /></item>
+            <item command="Pixelate" text="1&amp;28px"><param name="pixelSize" value="128" /><param name="palette" value="PICO8" /></item>
+          </menu>
+          <menu text="&amp;C64">
+            <item command="Pixelate" text="&amp;8px"><param name="pixelSize" value="8" /><param name="palette" value="C64" /></item>
+            <item command="Pixelate" text="1&amp;6px"><param name="pixelSize" value="16" /><param name="palette" value="C64" /></item>
+            <item command="Pixelate" text="3&amp;2px"><param name="pixelSize" value="32" /><param name="palette" value="C64" /></item>
+            <item command="Pixelate" text="&amp;64px"><param name="pixelSize" value="64" /><param name="palette" value="C64" /></item>
+            <item command="Pixelate" text="1&amp;28px"><param name="pixelSize" value="128" /><param name="palette" value="C64" /></item>
+          </menu>
+          <menu text="Grayscale &amp;4">
+            <item command="Pixelate" text="&amp;8px"><param name="pixelSize" value="8" /><param name="palette" value="Grayscale4" /></item>
+            <item command="Pixelate" text="1&amp;6px"><param name="pixelSize" value="16" /><param name="palette" value="Grayscale4" /></item>
+            <item command="Pixelate" text="3&amp;2px"><param name="pixelSize" value="32" /><param name="palette" value="Grayscale4" /></item>
+            <item command="Pixelate" text="&amp;64px"><param name="pixelSize" value="64" /><param name="palette" value="Grayscale4" /></item>
+            <item command="Pixelate" text="1&amp;28px"><param name="pixelSize" value="128" /><param name="palette" value="Grayscale4" /></item>
+          </menu>
+          <menu text="Grayscale &amp;8">
+            <item command="Pixelate" text="&amp;8px"><param name="pixelSize" value="8" /><param name="palette" value="Grayscale8" /></item>
+            <item command="Pixelate" text="1&amp;6px"><param name="pixelSize" value="16" /><param name="palette" value="Grayscale8" /></item>
+            <item command="Pixelate" text="3&amp;2px"><param name="pixelSize" value="32" /><param name="palette" value="Grayscale8" /></item>
+            <item command="Pixelate" text="&amp;64px"><param name="pixelSize" value="64" /><param name="palette" value="Grayscale8" /></item>
+            <item command="Pixelate" text="1&amp;28px"><param name="pixelSize" value="128" /><param name="palette" value="Grayscale8" /></item>
+          </menu>
         </menu>
       </menu>
       <menu text="&amp;Sprite">
